@@ -79,6 +79,13 @@ export class UsersService {
   getGroups():Observable<Group[]> {
     return this.http.get<Group[]>(this.serverUrl + 'groups');
   }
+  saveGroup(group: Group): Observable<Group> {
+    return this.http.post<Group>(`${this.serverUrl}groups/${this.token}`, group).pipe(
+      map(jsonGroup => Group.clone(jsonGroup)),
+      tap(savedGroup => this.messageService.successMessage("Group " + savedGroup.name +" was saved.")),
+      catchError(err => this.processHttpError(err))
+    )
+  }
   register(user: User): Observable<User> {
     return this.http.post<User>(this.serverUrl + 'register', user).pipe(
       tap(registeredUser => this.messageService.successMessage(`User ${registeredUser.name} was registered successfully. You can log in now.`)),
