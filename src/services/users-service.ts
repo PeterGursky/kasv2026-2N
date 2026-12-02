@@ -6,6 +6,7 @@ import { Auth } from '../entities/auth';
 import { MessageService } from './message-service';
 import { Router } from '@angular/router';
 import { Group } from '../entities/group';
+import { environment } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,7 @@ export class UsersService {
   public loggedUserName = signal<string>(this.userName);
   public loggedIn = computed(() => this.loggedUserName() ? true : false);
 
-  private serverUrl = 'http://localhost:8080/';
+  private serverUrl = environment.restServerUrl;
   private users: User[] = [
     new User('AdamService', 'adam@adam.sk'),
     new User('EvaService', 'eva@eden.sk',2)
@@ -46,6 +47,10 @@ export class UsersService {
     } else {
       localStorage.removeItem('filmsUserName');
     }
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.token;
   }
 
   getUsersSynch(): User[] {
