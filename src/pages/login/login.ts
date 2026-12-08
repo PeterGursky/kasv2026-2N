@@ -36,9 +36,8 @@ export class Login {
   }
   onSubmit() {
     this.usersService.login(this.auth()).subscribe({
-      next: token => {
-        console.log("token:", token);
-        this.router.navigateByUrl('/users');
+      next: ok => {
+        this.router.navigateByUrl(this.usersService.navigateAfterLogin);
       }
     });
   }

@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { Group } from '../entities/group';
 import { environment } from '../environments/environment';
 
+export const DEFAULT_NAVIGATE_AFTER_LOGIN = "/users";
 @Injectable({
   providedIn: 'root',
 })
@@ -15,6 +16,7 @@ export class UsersService {
   private http = inject(HttpClient);
   private messageService = inject(MessageService);
   private router = inject(Router);
+  public navigateAfterLogin = DEFAULT_NAVIGATE_AFTER_LOGIN;
   public loggedUserName = signal<string>(this.userName);
   public loggedIn = computed(() => this.loggedUserName() ? true : false);
 
@@ -114,6 +116,7 @@ export class UsersService {
     )
   }
   logout():Observable<boolean> {
+    this.navigateAfterLogin = DEFAULT_NAVIGATE_AFTER_LOGIN;
     return this.http.get(`${this.serverUrl}logout/${this.token}`).pipe(
       map(() => {
         this.token = '';
@@ -152,6 +155,7 @@ export class UsersService {
         this.messageService.errorMessage('Films server has serious problems. Please, contanct administrator.');
       }
       if (error.status === 401 && error.error.errorMessage === 'unknown token') {
+        this.navigateAfterLogin = this.router.url;
         this.token = '';
         this.userName = '';
         this.messageService.errorMessage('Session was ended, please log in again.');

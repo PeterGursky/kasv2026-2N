@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { filter, map, switchMap, tap } from 'rxjs';
+import { filter, map, Observable, switchMap, tap } from 'rxjs';
 import { UsersService } from '../../services/users-service';
 import { User } from '../../entities/user';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,6 +14,7 @@ import { Group } from '../../entities/group';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import { email, form, FormField, minLength, pattern, required } from '@angular/forms/signals';
 import { MyFormsModule } from '../../modules/my-forms/my-forms-module';
+import { CanDeactivateComponent } from '../../guards/can-deactivate-guard';
 
 interface UserModel {
   name: string,
@@ -29,7 +30,7 @@ interface UserModel {
   templateUrl: './user-edit.html',
   styleUrl: './user-edit.scss',
 })
-export class UserEdit implements OnInit{
+export class UserEdit implements OnInit, CanDeactivateComponent {
   usersService = inject(UsersService);
   activatedRoute = inject(ActivatedRoute);
   router = inject(Router);
@@ -52,8 +53,11 @@ export class UserEdit implements OnInit{
             /[a-z0-9\._%+!$&*=^|~#%'`?{}/\-]+@([a-z0-9\-]+\.){1,}([a-z]{2,16})/, 
             {message: "E-mail is in wrong format"})
   });
+  wasChanged = false;
 
   ngOnInit(): void {
+    
+
     // const id = Number(this.activatedRoute.snapshot.params['userId']);
     // this.userId.set(id);
 
@@ -96,5 +100,9 @@ export class UserEdit implements OnInit{
                                        )).subscribe(savedUser =>{
                                         this.router.navigateByUrl("/users");
                                        });
+  }
+
+  canDeactivate():boolean {
+    return false;
   }
 }
