@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { filter, map, Observable, switchMap, tap } from 'rxjs';
@@ -15,6 +15,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
 import { email, form, FormField, minLength, pattern, required } from '@angular/forms/signals';
 import { MyFormsModule } from '../../modules/my-forms/my-forms-module';
 import { CanDeactivateComponent } from '../../guards/can-deactivate-guard';
+import { DialogService } from '../../services/dialog-service';
 
 interface UserModel {
   name: string,
@@ -33,6 +34,7 @@ interface UserModel {
 export class UserEdit implements OnInit, CanDeactivateComponent {
   usersService = inject(UsersService);
   activatedRoute = inject(ActivatedRoute);
+  dialogService = inject(DialogService);
   router = inject(Router);
   userId = signal<number>(0); 
   user = signal<User>(new User('',''));
@@ -53,7 +55,8 @@ export class UserEdit implements OnInit, CanDeactivateComponent {
             /[a-z0-9\._%+!$&*=^|~#%'`?{}/\-]+@([a-z0-9\-]+\.){1,}([a-z]{2,16})/, 
             {message: "E-mail is in wrong format"})
   });
-  wasChanged = false;
+  wasChanged = computed(() => this.editForm().dirty());
+  wasSaved = false;
 
   ngOnInit(): void {
     
@@ -98,11 +101,16 @@ export class UserEdit implements OnInit, CanDeactivateComponent {
                                         model.active,
                                         groups
                                        )).subscribe(savedUser =>{
+                                        this.wasSaved = true;
                                         this.router.navigateByUrl("/users");
                                        });
   }
 
-  canDeactivate():boolean {
-    return false;
+  canDeactivate():boolean | Observable<boolean> {
+    if (this.wasSaved) return true;
+    if (this.wasChanged()) {
+      return this.dialogService.confirm('Changes unsaved', 'Do you want to leave this form without saving?');
+    }
+    return !this.wasChanged();
   }
 }

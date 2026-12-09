@@ -84,7 +84,16 @@ export class UsersService {
     )
   }
   getGroups():Observable<Group[]> {
-    return this.http.get<Group[]>(this.serverUrl + 'groups');
+    return this.http.get<Group[]>(this.serverUrl + 'groups').pipe(
+      map(jsonGroups => jsonGroups.map(jg => Group.clone(jg))),
+      catchError(err => this.processHttpError(err))
+    );;
+  }
+  getGroup(id: number):Observable<Group> {
+    return this.http.get<Group>(this.serverUrl + 'group/' + id).pipe(
+      map(jsonGroup => Group.clone(jsonGroup)),
+      catchError(err => this.processHttpError(err))
+    );
   }
   saveGroup(group: Group): Observable<Group> {
     return this.http.post<Group>(`${this.serverUrl}groups/${this.token}`, group).pipe(
