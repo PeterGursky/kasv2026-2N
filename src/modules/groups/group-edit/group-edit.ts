@@ -1,10 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Group } from '../../../entities/group';
+import { GroupEditChild } from '../../../components/group-edit-child/group-edit-child';
 
 @Component({
   selector: 'app-group-edit',
-  imports: [],
+  imports: [GroupEditChild],
   templateUrl: './group-edit.html',
   styleUrl: './group-edit.scss',
 })
@@ -19,5 +20,8 @@ export class GroupEdit implements OnInit{
         this.group.set(data["group"]);
       }
     })
+  }
+  saveGroup(group: Group) {
+    console.log("Parent: saving " +group.name);
   }
 }

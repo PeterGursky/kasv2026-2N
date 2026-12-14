@@ -1,0 +1,8 @@
+<p>Child: {{group().name}}</p>
+<form (submit)="sendEventToParent($event)">
+  <mat-form-field>
+        <mat-label>User name</mat-label>
+        <input matInput [formField]="editForm.name">
+  </mat-form-field>
+  <button type="submit" matButton>Save</button>
+</form>

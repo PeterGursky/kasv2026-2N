@@ -1,1 +1,2 @@
 <h2>Editing group {{group().name}}</h2>
+<group-edit-child [group]="group()" (groupChanged)="saveGroup($event)"></group-edit-child>
